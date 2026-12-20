@@ -28,6 +28,6 @@ test_manifest_is_strict (test_update.UpdateTests.test_manifest_is_strict) ... ok
 test_real_signature_and_tampering (test_update.UpdateTests.test_real_signature_and_tampering) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 10.741s
+Ran 28 tests in 12.498s
 
 OK

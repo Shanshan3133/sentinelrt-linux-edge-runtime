@@ -1,6 +1,7 @@
 test_slot_workload_health_and_sigterm (test_agent.AgentIntegration.test_slot_workload_health_and_sigterm) ... ok
 test_crash_and_hang_faults (test_linux.LinuxIntegration.test_crash_and_hang_faults) ... ok
 test_real_runtime_metrics (test_linux.LinuxIntegration.test_real_runtime_metrics) ... ok
+test_rss_excludes_high_memory_launcher (test_linux.LinuxIntegration.test_rss_excludes_high_memory_launcher) ... ok
 test_runtime_under_supervisor (test_linux.LinuxIntegration.test_runtime_under_supervisor) ... ok
 test_sigterm_drains_accepted_tasks (test_linux.LinuxIntegration.test_sigterm_drains_accepted_tasks) ... ok
 test_tcp_echo (test_linux.LinuxIntegration.test_tcp_echo) ... ok
@@ -18,6 +19,6 @@ test_runtime_isolated (test_privileged.CgroupIntegration.test_runtime_isolated) 
 test_real_slot_activation_health_and_rollback (test_systemd.SystemdDeploymentTests.test_real_slot_activation_health_and_rollback) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 52.111s
+Ran 19 tests in 76.777s
 
 OK

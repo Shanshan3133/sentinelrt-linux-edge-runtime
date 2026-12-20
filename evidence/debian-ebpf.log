@@ -18,38 +18,48 @@
           {
             "min": 8,
             "max": 15,
-            "count": 718
+            "count": 641
           },
           {
             "min": 16,
             "max": 31,
-            "count": 3210
+            "count": 2549
           },
           {
             "min": 32,
             "max": 63,
-            "count": 416
+            "count": 738
           },
           {
             "min": 64,
             "max": 127,
-            "count": 88
+            "count": 116
           },
           {
             "min": 128,
             "max": 255,
-            "count": 52
+            "count": 50
           },
           {
             "min": 256,
             "max": 511,
-            "count": 3
+            "count": 5
+          },
+          {
+            "min": 512,
+            "max": 1023,
+            "count": 1
+          },
+          {
+            "min": 1024,
+            "max": 2047,
+            "count": 1
           }
         ]
       }
     }
   ],
-  "stdout": "{\"type\":\"heartbeat\",\"completed\":0}\n{\"type\":\"heartbeat\",\"completed\":2094}\n{\"type\":\"heartbeat\",\"completed\":4211}\n{\"type\":\"heartbeat\",\"completed\":6359}\n{\"type\":\"heartbeat\",\"completed\":8535}\n{\"type\":\"result\",\"schema\":1,\"tasks\":10000,\"elapsed_s\":0.474135,\"cpu_s\":1.19358,\"rss_kib\":19524,\"p50_us\":12039.2,\"p99_us\":13510.2,\"throughput_tps\":21091}\n",
+  "stdout": "{\"type\":\"heartbeat\",\"completed\":0}\n{\"type\":\"heartbeat\",\"completed\":1953}\n{\"type\":\"heartbeat\",\"completed\":4051}\n{\"type\":\"heartbeat\",\"completed\":6286}\n{\"type\":\"heartbeat\",\"completed\":8594}\n{\"type\":\"result\",\"schema\":1,\"tasks\":10000,\"elapsed_s\":0.475387,\"cpu_s\":1.18793,\"rss_kib\":2176,\"rss_source\":\"proc_vmhwm\",\"process_maxrss_kib\":19392,\"p50_us\":11893.3,\"p99_us\":14108.6,\"throughput_tps\":21035.5}\n",
   "stderr": "",
   "tracer_stderr": ""
 }

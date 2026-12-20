@@ -1,0 +1,13 @@
+{
+  "type": "result",
+  "schema": 1,
+  "tasks": 1000,
+  "elapsed_s": 0.0510205,
+  "cpu_s": 0.420416,
+  "rss_kib": 2172,
+  "rss_source": "proc_vmhwm",
+  "process_maxrss_kib": 73348,
+  "p50_us": 12519.2,
+  "p99_us": 14390.8,
+  "throughput_tps": 19600
+}

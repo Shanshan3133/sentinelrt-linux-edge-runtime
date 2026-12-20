@@ -160,7 +160,7 @@ python3 -m sentinelrt.cli recover --root device
 | --- | --- | --- |
 | Phase 1 | Linux 编译、多线程、队列、IPC、cgroup 隔离和 OOM/CPU 限流测试 | 目标板资源预算 |
 | Phase 2 | 实测基准、P99/CPU/RSS、结构化 perf/eBPF 与联合报告 | 目标板观测开销/稳定性 |
-| Phase 3 | CI 文件、回归门禁、崩溃/冻结与瞬态故障恢复测试 | 远端 GitHub CI 执行 |
+| Phase 3 | CI、回归门禁、故障恢复；远端三条工作流通过 | 目标板长期回归 |
 | Phase 4 | HTTPS OTA、签名、双槽、健康检查、systemd 切换/恢复 | 目标硬件断电与存储可靠性 |
 | Phase 5 | CAN RTT、虚拟 ECU、STM32 协议模块、实验流程 | 真实板卡适配及物理总线实验 |
 

@@ -1,7 +1,7 @@
 Internal ctest changing into directory: /root/sentinelrt/build-sanitize
 Test project /root/sentinelrt/build-sanitize
     Start 1: Queue.RejectZero
-1/8 Test #1: Queue.RejectZero ..............................   Passed    0.19 sec
+1/8 Test #1: Queue.RejectZero ..............................   Passed    0.41 sec
     Start 2: Queue.DrainsAfterClose
 2/8 Test #2: Queue.DrainsAfterClose ........................   Passed    0.18 sec
     Start 3: Queue.CloseWakesBlockedProducer
@@ -13,10 +13,10 @@ Test project /root/sentinelrt/build-sanitize
     Start 6: EcuProtocol.EchoPreservesSessionAndSequence
 6/8 Test #6: EcuProtocol.EchoPreservesSessionAndSequence ...   Passed    0.17 sec
     Start 7: EcuProtocol.RejectsInvalidFrames
-7/8 Test #7: EcuProtocol.RejectsInvalidFrames ..............   Passed    0.16 sec
+7/8 Test #7: EcuProtocol.RejectsInvalidFrames ..............   Passed    0.17 sec
     Start 8: runtime-smoke
-8/8 Test #8: runtime-smoke .................................   Passed    0.30 sec
+8/8 Test #8: runtime-smoke .................................   Passed    0.33 sec
 
 100% tests passed, 0 tests failed out of 8
 
-Total Test time (real) =   1.86 sec
+Total Test time (real) =   2.12 sec
