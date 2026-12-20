@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "workload": {
+    "tasks": 1000,
+    "workers": 2,
+    "capacity": 256,
+    "work_us": 50,
+    "warmup": 0,
+    "observation": "perf"
+  },
+  "machine": {
+    "runner_id": "localhost",
+    "system": "Linux",
+    "kernel": "6.1.0-59-amd64",
+    "arch": "x86_64",
+    "cpu": "QEMU Virtual CPU version 2.5+",
+    "cpu_count": 4,
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "runs": [
+    {
+      "type": "result",
+      "schema": 1,
+      "tasks": 1000,
+      "elapsed_s": 0.05107,
+      "cpu_s": 0.134229,
+      "rss_kib": 3896,
+      "p50_us": 12044,
+      "p99_us": 13939.9,
+      "throughput_tps": 19581
+    },
+    {
+      "type": "result",
+      "schema": 1,
+      "tasks": 1000,
+      "elapsed_s": 0.0498733,
+      "cpu_s": 0.132063,
+      "rss_kib": 3940,
+      "p50_us": 12197,
+      "p99_us": 14115.1,
+      "throughput_tps": 20050.8
+    },
+    {
+      "type": "result",
+      "schema": 1,
+      "tasks": 1000,
+      "elapsed_s": 0.0513368,
+      "cpu_s": 0.135185,
+      "rss_kib": 3812,
+      "p50_us": 12420.9,
+      "p99_us": 14476.4,
+      "throughput_tps": 19479.2
+    }
+  ],
+  "median": {
+    "cpu_s": 0.134229,
+    "rss_kib": 3896,
+    "p99_us": 14115.1,
+    "throughput_tps": 19581
+  },
+  "binary_sha256": "4238a1535faac6da6fe9f57e3c955650063797fd7c364ec3daa57e5cf6f34e65",
+  "observations": [
+    {
+      "schema": 1,
+      "source": "perf",
+      "command": [
+        "/root/sentinelrt/build/sentinel-runtime",
+        "--tasks",
+        "1000",
+        "--workers",
+        "2",
+        "--capacity",
+        "256",
+        "--work-us",
+        "50"
+      ],
+      "counters": [
+        {
+          "event": "task-clock",
+          "value": 124.96,
+          "unit": "msec"
+        },
+        {
+          "event": "context-switches",
+          "value": 424.0,
+          "unit": ""
+        },
+        {
+          "event": "cpu-migrations",
+          "value": 0.0,
+          "unit": ""
+        },
+        {
+          "event": "page-faults",
+          "value": 147.0,
+          "unit": ""
+        }
+      ],
+      "stdout": "{\"type\":\"heartbeat\",\"completed\":0}\n{\"type\":\"result\",\"schema\":1,\"tasks\":1000,\"elapsed_s\":0.05107,\"cpu_s\":0.134229,\"rss_kib\":3896,\"p50_us\":12044,\"p99_us\":13939.9,\"throughput_tps\":19581}\n",
+      "stderr": ""
+    },
+    {
+      "schema": 1,
+      "source": "perf",
+      "command": [
+        "/root/sentinelrt/build/sentinel-runtime",
+        "--tasks",
+        "1000",
+        "--workers",
+        "2",
+        "--capacity",
+        "256",
+        "--work-us",
+        "50"
+      ],
+      "counters": [
+        {
+          "event": "task-clock",
+          "value": 123.97,
+          "unit": "msec"
+        },
+        {
+          "event": "context-switches",
+          "value": 445.0,
+          "unit": ""
+        },
+        {
+          "event": "cpu-migrations",
+          "value": 1.0,
+          "unit": ""
+        },
+        {
+          "event": "page-faults",
+          "value": 145.0,
+          "unit": ""
+        }
+      ],
+      "stdout": "{\"type\":\"heartbeat\",\"completed\":0}\n{\"type\":\"result\",\"schema\":1,\"tasks\":1000,\"elapsed_s\":0.0498733,\"cpu_s\":0.132063,\"rss_kib\":3940,\"p50_us\":12197,\"p99_us\":14115.1,\"throughput_tps\":20050.8}\n",
+      "stderr": ""
+    },
+    {
+      "schema": 1,
+      "source": "perf",
+      "command": [
+        "/root/sentinelrt/build/sentinel-runtime",
+        "--tasks",
+        "1000",
+        "--workers",
+        "2",
+        "--capacity",
+        "256",
+        "--work-us",
+        "50"
+      ],
+      "counters": [
+        {
+          "event": "task-clock",
+          "value": 126.83,
+          "unit": "msec"
+        },
+        {
+          "event": "context-switches",
+          "value": 425.0,
+          "unit": ""
+        },
+        {
+          "event": "cpu-migrations",
+          "value": 1.0,
+          "unit": ""
+        },
+        {
+          "event": "page-faults",
+          "value": 145.0,
+          "unit": ""
+        }
+      ],
+      "stdout": "{\"type\":\"heartbeat\",\"completed\":0}\n{\"type\":\"result\",\"schema\":1,\"tasks\":1000,\"elapsed_s\":0.0513368,\"cpu_s\":0.135185,\"rss_kib\":3812,\"p50_us\":12420.9,\"p99_us\":14476.4,\"throughput_tps\":19479.2}\n",
+      "stderr": ""
+    }
+  ]
+}

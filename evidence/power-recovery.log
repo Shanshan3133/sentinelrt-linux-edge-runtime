@@ -1,0 +1,19 @@
+Dec 20 23:33:59 localhost systemd[1]: Starting sentinelrt-recover.service - Recover interrupted SentinelRT managed update...
+Dec 20 23:34:13 localhost python3[303]: {
+Dec 20 23:34:13 localhost python3[303]:   "active": "B",
+Dec 20 23:34:13 localhost python3[303]:   "max_version": 1,
+Dec 20 23:34:13 localhost python3[303]:   "pending": null,
+Dec 20 23:34:13 localhost python3[303]:   "schema": 1,
+Dec 20 23:34:13 localhost python3[303]:   "versions": {
+Dec 20 23:34:13 localhost python3[303]:     "A": 0,
+Dec 20 23:34:13 localhost python3[303]:     "B": 1
+Dec 20 23:34:13 localhost python3[303]:   }
+Dec 20 23:34:13 localhost python3[303]: }
+Dec 20 23:34:13 localhost systemd[1]: sentinelrt-recover.service: Deactivated successfully.
+Dec 20 23:34:13 localhost systemd[1]: Finished sentinelrt-recover.service - Recover interrupted SentinelRT managed update.
+Dec 20 23:34:13 localhost systemd[1]: sentinelrt-recover.service: Consumed 5.467s CPU time.
+MainPID=314
+CPUQuotaPerSecUSec=1s
+MemoryMax=268435456
+User=sentinelrt
+ActiveState=active

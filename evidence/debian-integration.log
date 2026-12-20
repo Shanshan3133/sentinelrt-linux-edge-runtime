@@ -1,0 +1,23 @@
+test_slot_workload_health_and_sigterm (test_agent.AgentIntegration.test_slot_workload_health_and_sigterm) ... ok
+test_crash_and_hang_faults (test_linux.LinuxIntegration.test_crash_and_hang_faults) ... ok
+test_real_runtime_metrics (test_linux.LinuxIntegration.test_real_runtime_metrics) ... ok
+test_runtime_under_supervisor (test_linux.LinuxIntegration.test_runtime_under_supervisor) ... ok
+test_sigterm_drains_accepted_tasks (test_linux.LinuxIntegration.test_sigterm_drains_accepted_tasks) ... ok
+test_tcp_echo (test_linux.LinuxIntegration.test_tcp_echo) ... ok
+test_bpf_scheduler_records_events (test_observe.ObservationTests.test_bpf_scheduler_records_events) ... ok
+test_perf_records_software_counters (test_observe.ObservationTests.test_perf_records_software_counters) ... ok
+test_corrupt_payload_cannot_replace_committed_slot (test_ota_linux.SignedTlsUpdateTests.test_corrupt_payload_cannot_replace_committed_slot) ... ok
+test_tls_candidate_execution_and_health_rollback (test_ota_linux.SignedTlsUpdateTests.test_tls_candidate_execution_and_health_rollback) ... ok
+test_tls_requires_trusted_certificate (test_ota_linux.SignedTlsUpdateTests.test_tls_requires_trusted_certificate) ... ok
+test_can_frame_received (test_privileged.CanIntegration.test_can_frame_received) ... ok
+test_round_trip_sequence_protocol (test_privileged.CanIntegration.test_round_trip_sequence_protocol) ... ok
+test_cpu_quota_causes_observable_throttling (test_privileged.CgroupIntegration.test_cpu_quota_causes_observable_throttling) ... ok
+test_limits_attachment_and_cleanup (test_privileged.CgroupIntegration.test_limits_attachment_and_cleanup) ... ok
+test_memory_limit_causes_observable_oom (test_privileged.CgroupIntegration.test_memory_limit_causes_observable_oom) ... ok
+test_runtime_isolated (test_privileged.CgroupIntegration.test_runtime_isolated) ... ok
+test_real_slot_activation_health_and_rollback (test_systemd.SystemdDeploymentTests.test_real_slot_activation_health_and_rollback) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 52.111s
+
+OK

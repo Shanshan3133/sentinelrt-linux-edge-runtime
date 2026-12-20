@@ -1,0 +1,22 @@
+{
+  "success": true,
+  "attempts": [
+    {
+      "reason": "success",
+      "returncode": 0,
+      "result": {
+        "type": "result",
+        "schema": 1,
+        "tasks": 10000,
+        "elapsed_s": 1.07632,
+        "cpu_s": 1.09097,
+        "rss_kib": 21564,
+        "p50_us": 11743.7,
+        "p99_us": 72998.7,
+        "throughput_tps": 9290.88
+      },
+      "elapsed_s": 1.2086367560000326,
+      "attempt": 1
+    }
+  ]
+}

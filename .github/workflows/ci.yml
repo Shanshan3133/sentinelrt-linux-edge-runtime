@@ -1,0 +1,43 @@
+name: build-and-reliability
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        sanitize: ['OFF', 'ON']
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libgtest-dev
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSENTINEL_SANITIZE=${{ matrix.sanitize }} -DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=/usr/src/googletest
+      - run: cmake --build build -j2
+      - run: ctest --test-dir build --output-on-failure --timeout 30
+      - run: python3 -m unittest discover -s tests -v
+      - if: matrix.sanitize == 'OFF'
+        run: python3 -m unittest discover -s integration -v
+        env:
+          SENTINEL_BINARY: build/sentinel-runtime
+          SENTINEL_NET: build/sentinel-net
+      - if: matrix.sanitize == 'OFF'
+        run: python3 -m sentinelrt.cli bench --binary build/sentinel-runtime --runs 3 --output results/smoke.json
+      - if: always() && matrix.sanitize == 'OFF'
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-smoke
+          path: results/
+  python-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --progress=plain -t sentinelrt:ci .
+      - run: docker run --rm --memory=256m --cpus=1 --pids-limit=128 sentinelrt:ci

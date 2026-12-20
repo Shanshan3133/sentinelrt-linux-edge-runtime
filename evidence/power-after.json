@@ -1,0 +1,10 @@
+{
+  "active": "B",
+  "max_version": 1,
+  "pending": null,
+  "schema": 1,
+  "versions": {
+    "A": 0,
+    "B": 1
+  }
+}

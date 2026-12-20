@@ -1,0 +1,39 @@
+#!/usr/bin/env bpftrace
+/* Usage: sudo bpftrace observability/scheduler.bt PID
+ * Measures wakeup -> scheduled latency for all threads in target process.
+ * Start tracing BEFORE the workload creates its worker threads.
+ * Histogram is logarithmic microseconds, not the application's request P99.
+ */
+BEGIN
+{
+  @target[$1] = 1;
+  printf("Tracing target %d; Ctrl-C to print histograms\n", $1);
+}
+tracepoint:sched:sched_process_fork
+/@target[args->parent_pid]/
+{
+  @target[args->child_pid] = 1;
+}
+tracepoint:sched:sched_wakeup,
+tracepoint:sched:sched_wakeup_new
+/@target[args->pid]/
+{
+  @wake[args->pid] = nsecs;
+}
+tracepoint:sched:sched_switch
+/@wake[args->next_pid]/
+{
+  @wakeup_us = hist((nsecs - @wake[args->next_pid]) / 1000);
+  delete(@wake[args->next_pid]);
+}
+tracepoint:sched:sched_process_exit
+/@target[tid]/
+{
+  delete(@target[tid]);
+  if (@wake[tid]) { delete(@wake[tid]); }
+}
+END
+{
+  clear(@target);
+  clear(@wake);
+}

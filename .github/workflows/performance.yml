@@ -1,0 +1,41 @@
+name: paired-performance-regression
+on:
+  workflow_dispatch:
+    inputs:
+      baseline_ref:
+        description: Trusted baseline commit or tag
+        required: true
+      candidate_ref:
+        description: Trusted candidate commit or tag
+        required: true
+permissions:
+  contents: read
+jobs:
+  compare:
+    # Hosted runners are noisy: this is an exploratory gate. For release decisions,
+    # use a controlled dedicated Linux host and the documented experiment procedure.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tools
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.baseline_ref }}
+          path: baseline
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate_ref }}
+          path: candidate
+      - run: cmake -S baseline -B baseline/build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && cmake --build baseline/build -j2
+      - run: cmake -S candidate -B candidate/build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && cmake --build candidate/build -j2
+      - working-directory: tools
+        run: |
+          python3 -m sentinelrt.cli bench --binary ../baseline/build/sentinel-runtime --runs 7 --warmup 2 --runner-id paired-ci --output ../results/baseline.json
+          python3 -m sentinelrt.cli bench --binary ../candidate/build/sentinel-runtime --runs 7 --warmup 2 --runner-id paired-ci --output ../results/candidate.json
+          python3 -m sentinelrt.cli compare ../results/baseline.json ../results/candidate.json --output ../results/comparison.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paired-performance
+          path: results/

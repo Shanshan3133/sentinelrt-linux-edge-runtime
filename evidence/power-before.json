@@ -1,0 +1,14 @@
+{
+  "active": "B",
+  "max_version": 1,
+  "pending": {
+    "candidate": "A",
+    "managed": true,
+    "previous": "B"
+  },
+  "schema": 1,
+  "versions": {
+    "A": 0,
+    "B": 1
+  }
+}

@@ -1,0 +1,10 @@
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/sentinelrt/build
+[ 22%] Built target sentinel-net
+[ 44%] Built target sentinel-runtime
+[ 55%] Building C object CMakeFiles/sentinel-ecu.dir/firmware/ecu_protocol.c.o
+[ 66%] Linking C static library libsentinel-ecu.a
+[ 66%] Built target sentinel-ecu
+[ 77%] Linking CXX executable queue-tests
+[100%] Built target queue-tests

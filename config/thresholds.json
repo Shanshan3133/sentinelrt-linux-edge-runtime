@@ -1,0 +1,6 @@
+{
+  "cpu_s": 0.10,
+  "rss_kib": 0.15,
+  "p99_us": 0.15,
+  "throughput_tps": 0.10
+}

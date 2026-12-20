@@ -1,0 +1,33 @@
+test_comparison_exit_codes (test_cli.CliTests.test_comparison_exit_codes) ... ok
+test_boundary_passes (test_metrics.RegressionTests.test_boundary_passes) ... ok
+test_identical_passes (test_metrics.RegressionTests.test_identical_passes) ... ok
+test_incomparable_workload_and_machine (test_metrics.RegressionTests.test_incomparable_workload_and_machine) ... ok
+test_invalid_metrics_and_tampered_summary (test_metrics.RegressionTests.test_invalid_metrics_and_tampered_summary) ... ok
+test_missing_metric_or_threshold_fails_closed (test_metrics.RegressionTests.test_missing_metric_or_threshold_fails_closed) ... ok
+test_slow_candidate_fails (test_metrics.RegressionTests.test_slow_candidate_fails) ... ok
+test_too_few_runs (test_metrics.RegressionTests.test_too_few_runs) ... ok
+test_invalid_manifest_signature_stops_download (test_ota.OtaTests.test_invalid_manifest_signature_stops_download) ... ok
+test_local_download_stages_then_updates (test_ota.OtaTests.test_local_download_stages_then_updates) ... ok
+test_oversized_download_is_not_applied (test_ota.OtaTests.test_oversized_download_is_not_applied) ... ok
+test_transport_policy (test_ota.OtaTests.test_transport_policy) ... ok
+test_failed_restore_preserves_pending_for_boot_recovery (test_service.ManagedUpdateTests.test_failed_restore_preserves_pending_for_boot_recovery) ... ok
+test_failed_service_restores_previous (test_service.ManagedUpdateTests.test_failed_service_restores_previous) ... ok
+test_service_trial_before_commit (test_service.ManagedUpdateTests.test_service_trial_before_commit) ... ok
+test_crash_exhausts_restart_budget (test_supervisor.SupervisorTests.test_crash_exhausts_restart_budget) ... ok
+test_hang_is_killed (test_supervisor.SupervisorTests.test_hang_is_killed) ... ok
+test_heartbeat_cannot_bypass_run_timeout (test_supervisor.SupervisorTests.test_heartbeat_cannot_bypass_run_timeout) ... ok
+test_invalid_json_fails (test_supervisor.SupervisorTests.test_invalid_json_fails) ... ok
+test_normal_exit (test_supervisor.SupervisorTests.test_normal_exit) ... ok
+test_transient_failure_recovers_on_next_attempt (test_supervisor.SupervisorTests.test_transient_failure_recovers_on_next_attempt) ... ok
+test_commit_switches_slots_and_rejects_downgrade (test_update.UpdateTests.test_commit_switches_slots_and_rejects_downgrade) ... ok
+test_corrupt_artifact_never_activated (test_update.UpdateTests.test_corrupt_artifact_never_activated) ... ok
+test_health_failure_rolls_back (test_update.UpdateTests.test_health_failure_rolls_back) ... ok
+test_health_timeout_rolls_back (test_update.UpdateTests.test_health_timeout_rolls_back) ... ok
+test_interrupted_transaction_recovers_previous (test_update.UpdateTests.test_interrupted_transaction_recovers_previous) ... ok
+test_manifest_is_strict (test_update.UpdateTests.test_manifest_is_strict) ... ok
+test_real_signature_and_tampering (test_update.UpdateTests.test_real_signature_and_tampering) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 10.741s
+
+OK

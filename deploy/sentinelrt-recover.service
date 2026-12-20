@@ -1,0 +1,11 @@
+[Unit]
+Description=Recover interrupted SentinelRT managed update
+After=local-fs.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/sentinelrt
+ExecStart=/usr/bin/python3 -m sentinelrt.cli recover --root /var/lib/sentinelrt --service-unit sentinelrt-slot
+
+[Install]
+WantedBy=multi-user.target

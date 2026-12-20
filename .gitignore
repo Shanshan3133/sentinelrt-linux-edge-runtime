@@ -1,0 +1,12 @@
+build*/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+results/
+device/
+*.pem
+*.sig
+*.zip
+core
+core.*

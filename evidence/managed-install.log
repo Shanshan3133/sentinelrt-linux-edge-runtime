@@ -1,0 +1,12 @@
+Created symlink /etc/systemd/system/multi-user.target.wants/sentinelrt-recover.service → /etc/systemd/system/sentinelrt-recover.service.
+Installed. Provision a signed release using --service-unit sentinelrt-slot.
+{
+  "schema": 1,
+  "active": "B",
+  "versions": {
+    "A": 0,
+    "B": 1
+  },
+  "max_version": 1,
+  "pending": null
+}

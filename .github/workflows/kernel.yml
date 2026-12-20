@@ -1,0 +1,27 @@
+name: privileged-kernel-acceptance
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libgtest-dev bpftrace linux-tools-common linux-tools-generic
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j2
+      - name: Prepare disposable hosted runner cgroup and CAN
+        run: |
+          sudo modprobe vcan
+          sudo ip link add dev vcan0 type vcan
+          sudo ip link set vcan0 up
+          sudo sh -c 'echo "+cpu +memory +pids" > /sys/fs/cgroup/cgroup.subtree_control'
+          sudo mkdir /sys/fs/cgroup/sentinelrt-ci
+          sudo sh -c 'echo "+cpu +memory +pids" > /sys/fs/cgroup/sentinelrt-ci/cgroup.subtree_control'
+      - name: Kernel integration tests
+        run: |
+          sudo env SENTINEL_CGROUP_PARENT=/sys/fs/cgroup/sentinelrt-ci SENTINEL_CAN_INTERFACE=vcan0 \
+            python3 -m unittest discover -s integration -p test_privileged.py -v
+      - if: always()
+        run: |
+          sudo ip link delete vcan0 || true
+          sudo rmdir /sys/fs/cgroup/sentinelrt-ci || true

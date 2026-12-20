@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "workload": {
+    "tasks": 10000,
+    "workers": 2,
+    "capacity": 256,
+    "work_us": 50,
+    "warmup": 1,
+    "observation": "none"
+  },
+  "machine": {
+    "runner_id": "localhost",
+    "system": "Linux",
+    "kernel": "6.1.0-59-amd64",
+    "arch": "x86_64",
+    "cpu": "QEMU Virtual CPU version 2.5+",
+    "cpu_count": 4,
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "runs": [
+    {
+      "type": "result",
+      "schema": 1,
+      "tasks": 10000,
+      "elapsed_s": 0.480604,
+      "cpu_s": 1.12986,
+      "rss_kib": 20004,
+      "p50_us": 12325.9,
+      "p99_us": 13265.8,
+      "throughput_tps": 20807.1
+    },
+    {
+      "type": "result",
+      "schema": 1,
+      "tasks": 10000,
+      "elapsed_s": 0.47522,
+      "cpu_s": 1.11488,
+      "rss_kib": 20004,
+      "p50_us": 12061.3,
+      "p99_us": 15829,
+      "throughput_tps": 21042.9
+    },
+    {
+      "type": "result",
+      "schema": 1,
+      "tasks": 10000,
+      "elapsed_s": 0.480264,
+      "cpu_s": 1.12176,
+      "rss_kib": 20004,
+      "p50_us": 12324.4,
+      "p99_us": 13320.2,
+      "throughput_tps": 20821.9
+    },
+    {
+      "type": "result",
+      "schema": 1,
+      "tasks": 10000,
+      "elapsed_s": 0.479847,
+      "cpu_s": 1.12409,
+      "rss_kib": 20004,
+      "p50_us": 12221.5,
+      "p99_us": 14209.1,
+      "throughput_tps": 20840
+    },
+    {
+      "type": "result",
+      "schema": 1,
+      "tasks": 10000,
+      "elapsed_s": 0.481752,
+      "cpu_s": 1.13145,
+      "rss_kib": 20004,
+      "p50_us": 12319.8,
+      "p99_us": 13477.7,
+      "throughput_tps": 20757.6
+    }
+  ],
+  "median": {
+    "cpu_s": 1.12409,
+    "rss_kib": 20004,
+    "p99_us": 13477.7,
+    "throughput_tps": 20821.9
+  },
+  "binary_sha256": "4238a1535faac6da6fe9f57e3c955650063797fd7c364ec3daa57e5cf6f34e65"
+}
