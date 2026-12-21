@@ -1,3 +1,4 @@
+#include "sentinel/percentiles.hpp"
 #include "sentinel/queue.hpp"
 #include <algorithm>
 #include <atomic>
@@ -118,10 +119,7 @@ int main(int argc, char** argv) try {
   heartbeat.join();
   const auto seconds = std::chrono::duration<double>(finish - start).count();
   latency.resize(submitted);
-  std::sort(latency.begin(), latency.end());
-  const auto percentile = [&](double p) {
-    return latency.empty() ? 0.0 : latency[static_cast<std::size_t>(std::ceil(p * static_cast<double>(latency.size()))) - 1];
-  };
+  const auto [p50, p99] = sentinel::percentiles(latency);
   rusage usage{};
   if (getrusage(RUSAGE_SELF, &usage) != 0) throw std::runtime_error("getrusage failed");
   const double cpu = static_cast<double>(usage.ru_utime.tv_sec + usage.ru_stime.tv_sec) +
@@ -130,8 +128,8 @@ int main(int argc, char** argv) try {
   std::cout << "{\"type\":\"result\",\"schema\":1,\"tasks\":" << completed.load()
             << ",\"elapsed_s\":" << seconds << ",\"cpu_s\":" << cpu
             << ",\"rss_kib\":" << peak_rss << ",\"rss_source\":\"proc_vmhwm\""
-            << ",\"process_maxrss_kib\":" << usage.ru_maxrss << ",\"p50_us\":" << percentile(0.50)
-            << ",\"p99_us\":" << percentile(0.99)
+            << ",\"process_maxrss_kib\":" << usage.ru_maxrss << ",\"p50_us\":" << p50
+            << ",\"p99_us\":" << p99
             << ",\"throughput_tps\":" << static_cast<double>(completed.load()) / seconds << "}\n";
   return stopped ? 130 : 0;
 } catch (const std::exception& error) {

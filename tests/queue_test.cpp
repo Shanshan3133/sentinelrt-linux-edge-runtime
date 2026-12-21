@@ -1,3 +1,4 @@
+#include "sentinel/percentiles.hpp"
 #include "sentinel/queue.hpp"
 #include <gtest/gtest.h>
 #include <future>
@@ -32,4 +33,18 @@ TEST(Queue, ConcurrentExactlyOnce) {
   });
   producers.clear(); q.close(); consumers.clear();
   for (int count : seen) EXPECT_EQ(count, 1);
+}
+
+TEST(Percentiles, MatchesFullSortWithDuplicatesAndBoundarySizes) {
+  std::vector<double> data;
+  EXPECT_EQ(sentinel::percentiles(data), std::make_pair(0.0, 0.0));
+  for (int i = 0; i < 1024; ++i) {
+    data.push_back((i * 7919) % 251);
+    auto sorted = data;
+    std::sort(sorted.begin(), sorted.end());
+    auto copy = data;
+    auto [median, tail] = sentinel::percentiles(copy);
+    EXPECT_EQ(median, sorted[i / 2]);
+    EXPECT_EQ(tail, sorted[data.size() - 1 - data.size() / 100]);
+  }
 }

@@ -2,6 +2,10 @@ name: paired-performance-regression
 on:
   workflow_dispatch:
     inputs:
+      profile:
+        type: choice
+        options: [standard, arm64-short]
+        default: standard
       baseline_ref:
         description: Trusted baseline commit or tag
         required: true
@@ -14,7 +18,7 @@ jobs:
   compare:
     # Hosted runners are noisy: this is an exploratory gate. For release decisions,
     # use a controlled dedicated Linux host and the documented experiment procedure.
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.profile == 'arm64-short' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,10 +33,19 @@ jobs:
           path: candidate
       - run: cmake -S baseline -B baseline/build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && cmake --build baseline/build -j2
       - run: cmake -S candidate -B candidate/build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && cmake --build candidate/build -j2
+      - if: inputs.profile == 'arm64-short'
+        run: |
+          test "$(uname -m)" = aarch64
+          file candidate/build/sentinel-runtime
+          lscpu
       - working-directory: tools
         run: |
-          python3 -m sentinelrt.cli bench --binary ../baseline/build/sentinel-runtime --runs 7 --warmup 2 --runner-id paired-ci --output ../results/baseline.json
-          python3 -m sentinelrt.cli bench --binary ../candidate/build/sentinel-runtime --runs 7 --warmup 2 --runner-id paired-ci --output ../results/candidate.json
+          args=()
+          if [[ "${{ inputs.profile }}" == arm64-short ]]; then
+            args=(--tasks 1000000 --work-us 0 --workers 1)
+          fi
+          python3 -m sentinelrt.cli bench --binary ../baseline/build/sentinel-runtime "${args[@]}" --runs 7 --warmup 2 --runner-id paired-ci --output ../results/baseline.json
+          python3 -m sentinelrt.cli bench --binary ../candidate/build/sentinel-runtime "${args[@]}" --runs 7 --warmup 2 --runner-id paired-ci --output ../results/candidate.json
           python3 -m sentinelrt.cli compare ../results/baseline.json ../results/candidate.json --output ../results/comparison.json
       - if: always()
         uses: actions/upload-artifact@v4
