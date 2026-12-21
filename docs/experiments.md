@@ -143,7 +143,4 @@ interrupt the updater during the durable pending trial, run `recover`, and check
 the previous slot. Unit tests model interrupted state; real power-cut tests,
 storage failure injection and bootloader rollback are not completed here.
 
-v0.2 已实际执行一次 QEMU 虚拟机断电恢复：在 v2/A 的 pending 观察期强制终止
-QEMU，重新启动同一磁盘后，由启用的 systemd 恢复服务自动恢复 v1/B。原始状态与
-日志见 evidence/power-before.json、power-after.json、power-recovery.log。这个结果
-不代替真实设备电源中断、闪存和 bootloader 验收。
+In the v0.2 recovery trial, QEMU was forcibly terminated while v2 in slot A was pending. On reboot from the same disk, the enabled systemd recovery service restored v1 in slot B. See the [pending state](../evidence/power-before.json), [recovered state](../evidence/power-after.json) and [boot log](../evidence/power-recovery.log). Physical power interruption, flash durability and bootloader recovery require separate hardware tests.

@@ -1,37 +1,37 @@
-# 性能回归演练与 ARM64 优化实验
+# Performance regression drill and ARM64 optimization
 
-## 一把锁如何让功能测试通过、性能门禁失败
+## Why functional tests missed a scheduling regression
 
-在独立分支 [50063a9](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/commit/50063a9) 中，两个工作线程在执行任务前获取同一把互斥锁，直到记录完成时间后才释放。任务仍能完成，但执行阶段失去了并行性。[功能 CI 通过](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/runs/50829237443)，[性能 CI 失败](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/runs/50829239310)。随后 [e7a5a11](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/commit/e7a5a11) 撤销该变更，[复测通过](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/runs/50829399995)。主分支未合入故障。
+On an isolated branch, [50063a9](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/commit/50063a9) made both workers hold the same mutex from the start of each task until completion was recorded. Every task still finished, but only one worker could execute at a time. [Functional CI passed](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/runs/50829237443) and [the performance check failed](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/runs/50829239310). Commit [e7a5a11](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/commit/e7a5a11) reverted the change and [the next check passed](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/runs/50829399995). The injected fault never reached main.
 
-性能工作流由人工触发，自动构建、对比、判定退出码并保存报告。每次都在同一台 x86_64 托管运行器上先测基线 2ad6100，再测候选。两次工作流使用不同实例，各自预热 2 轮、测量 7 轮，取中位数。每轮 10,000 个任务、2 个工作线程、队列容量 256、每任务 50 µs。
+Each manual workflow dispatch automatically builds both revisions, runs benchmarks, saves the report and returns the gate verdict. Each job measured baseline `2ad6100` first and the candidate second on the same x86-64 runner. The two jobs used separate instances. Each build ran two warm-ups and seven measured trials with 10,000 tasks, two workers, queue capacity 256 and 50 µs of work per task.
 
-| 指标 | [注入前 → 注入后](../evidence/drill/blocked/comparison.json) | [复测基线 → 修复后](../evidence/drill/fixed/comparison.json) | 允许退化 |
+| Median | [Baseline → fault](../evidence/drill/blocked/comparison.json) | [Fresh baseline → fix](../evidence/drill/fixed/comparison.json) | Allowed degradation |
 | --- | ---: | ---: | ---: |
-| CPU 时间 (s) | 0.560 → 0.629 | 0.569 → 0.568 | 10% |
-| 峰值 RSS (KiB) | 4,116 → 4,112 | 4,040 → 4,044 | 15% |
+| CPU time (s) | 0.560 → 0.629 | 0.569 → 0.568 | 10% |
+| Peak RSS (KiB) | 4,116 → 4,112 | 4,040 → 4,044 | 15% |
 | P99 (ms) | 7.014 → 14.797 | 7.163 → 7.177 | 15% |
-| 吞吐量 (任务/s) | 37,415 → 17,776 | 37,012 → 36,992 | 10% |
+| Throughput (tasks/s) | 37,415 → 17,776 | 37,012 → 36,992 | 10% |
 
-## ARM64 上的分位数计算
+## Computing exact percentiles on ARM64
 
-运行时只输出两个分位数。原实现对全部样本排序，复杂度为 O(n log n)。[改动](../include/sentinel/percentiles.hpp) 先定位 P99，再在其左侧定位 P50，平均复杂度 O(n)。[测试](../tests/queue_test.cpp) 对照排序结果，覆盖空输入及 1 至 1,024 个样本。
+The runtime reports just two ranks. Sorting all samples costs O(n log n). The [new implementation](../include/sentinel/percentiles.hpp) selects P99 first and then locates P50 in the lower partition, taking linear time on average. [Tests](../tests/queue_test.cpp) check empty input and compare against a full sort for sizes 1 through 1,024.
 
-[原生 ARM64 工作流](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/runs/50829510239) 在 Ubuntu 24.04 托管环境对比 2ad6100 和 21d54b2。为放大统计开销，每轮处理 100 万个零忙等待任务，1 个工作线程，容量 256。预热 2 轮，测量 7 轮。
+The [native ARM64 workflow](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/runs/50829510239) compared `2ad6100` and `21d54b2` on hosted Ubuntu 24.04. Each trial used one million tasks with no busy wait, one worker and queue capacity 256 to make reporting overhead easier to observe. Each build ran two warm-ups and seven measured trials.
 
-| 指标 | 全排序 | 两次选择 | 变化 |
+| Median | Full sort | Rank selection | Change |
 | --- | ---: | ---: | ---: |
-| 进程 CPU 时间 (s) | 0.938842 | 0.923571 | −1.63% |
-| 峰值 RSS (KiB) | 11,180 | 11,188 | +8 KiB |
+| CPU time (s) | 0.938842 | 0.923571 | −1.63% |
+| Peak RSS (KiB) | 11,180 | 11,188 | +8 KiB |
 | P99 (µs) | 142.688 | 154.255 | +8.11% |
-| 吞吐量 (任务/s) | 2,084,130 | 1,923,760 | −7.69% |
+| Throughput (tasks/s) | 2,084,130 | 1,923,760 | −7.69% |
 
-[原始报告](../evidence/drill/arm64/comparison.json) 中四项均在阈值内。分位数计算发生在任务计时结束后，计入进程 CPU 时间，不计入吞吐量分母或单任务延迟。单次托管环境对比无法确定 P99 和吞吐量变化的原因，也不足以证明整体提速。
+All four metrics stayed within the [configured limits](../evidence/drill/arm64/comparison.json). Percentile computation happens after task timing ends. It contributes to process CPU time but falls outside the throughput interval and individual latency measurements. This single hosted comparison cannot explain the P99 and throughput changes or establish an overall speedup.
 
-### 独立测量统计步骤
+### Isolating percentile computation
 
-[ARM64 验收](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/runs/50829738972) 通过 [9 项 CTest](../evidence/drill/native/tests.log)。[微基准](../scripts/rank_bench.cpp) 使用固定随机种子的 100 万个样本，交替执行顺序，复制输入不计时，每轮检查结果相等。预热两轮后，[14 轮原始数据](../evidence/drill/native/ranks.csv) 的耗时中位数从 51.92 ms 降至 7.69 ms，下降 85.2%。此比例仅适用于该样本分布下的分位数计算。
+The [ARM64 job](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/runs/50829738972) passed [all nine CTest cases](../evidence/drill/native/tests.log). The [microbenchmark](../scripts/rank_bench.cpp) generates one million samples with a fixed seed, alternates execution order, excludes input copying from timing and checks both answers every round. After two warm-ups, the [14 measured rounds](../evidence/drill/native/ranks.csv) showed median computation time falling from 51.92 ms to 7.69 ms. The 85.2% reduction applies only to this calculation and sample distribution.
 
-## 在 ARM64 开发板复现
+## Reproduce on an ARM64 board
 
-在 64 位 Raspberry Pi OS 或 Ubuntu 上安装 g++、CMake、Python 3.10+、libgtest-dev，在仓库根目录运行 `bash scripts/arm64.sh`。脚本在 results 下新建独立目录，记录系统、可用的设备型号、编译器、CTest、基准和算法对比数据。板端测试需另外记录散热、频率策略和后台负载。当前数据来自 GitHub 托管 ARM64 Linux，尚无 Raspberry Pi 或 STM32 实测。
+On 64-bit Raspberry Pi OS or Ubuntu, install g++, CMake, Python 3.10+ and libgtest-dev. Run `bash scripts/arm64.sh` from the repository root. The script creates a fresh directory under `results/` with host information, board model when available, compiler version, CTest logs, workload measurements and the algorithm comparison. Record cooling, CPU frequency policy and background load separately. Physical Raspberry Pi and STM32 testing remains open.
