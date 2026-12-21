@@ -90,6 +90,9 @@ int main(int argc, char** argv) try {
   try {
   for (long n = 0; n < workers; ++n) pool.emplace_back([&] {
     while (auto task = queue.pop()) {
+      // Regression drill only: accidentally serialize independent jobs.
+      static std::mutex serialized;
+      std::lock_guard guard(serialized);
       const auto until = Clock::now() + std::chrono::microseconds(work_us);
       while (Clock::now() < until) std::atomic_signal_fence(std::memory_order_seq_cst);
       latency[task->id] = std::chrono::duration<double, std::micro>(Clock::now() - task->submitted).count();
