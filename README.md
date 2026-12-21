@@ -1,21 +1,30 @@
-# SentinelRT — Linux Edge Runtime & Performance Regression Platform
+# SentinelRT · Linux 边缘运行时与性能回归平台
 
-面向机器人和边缘设备的 Linux 系统编程项目：C++20 有界任务运行时、cgroups v2
-资源隔离、性能基准与回归门禁、心跳故障恢复、SocketCAN，以及签名应用 A/B OTA 更新。
+[![CI](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/workflows/ci.yml/badge.svg)](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/workflows/ci.yml)
+**v0.2.0** · C++20 / Python / Linux · [Shanshan3133](https://github.com/Shanshan3133) · MIT
 
-**当前版本：v0.2.0。** 已在 Windows 主机上建立独立 QEMU Linux 测试环境，实际执行
-C/C++ 编译、GoogleTest、Python 测试、故障恢复、cgroups、TLS 更新和内核观测。
-逐项证据及未验收事项见 [验证记录](docs/validation.md)。用户暂无目标硬件，因此不声称
-完成 STM32 实机、物理断电或机器人安全验收。推送后会自动运行 GitHub CI，记录见
-[Actions](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions)。
+SentinelRT 用可重复的合成负载验证三个工程问题。任务积压时，端到端延迟会增加多少？进程卡死后，系统能否自动恢复？更新中途断电，下次启动会运行哪个版本？
 
-GitHub 仓库：[Shanshan3133/sentinelrt-linux-edge-runtime](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime)
+## 设计与验证
 
-维护者：[Shanshan3133](https://github.com/Shanshan3133)。
+| 工程问题 | 实现取舍 | 可复查的实验 |
+| --- | --- | --- |
+| 任务积压 | [有界队列](include/sentinel/queue.hpp) 满时阻塞生产者，[运行时](src/runtime.cpp) 将等待时间计入延迟，关闭后排空已接收任务 | [并发测试](tests/queue_test.cpp) · [基准原始数据](evidence/debian-benchmark.json) |
+| 资源耗尽与卡死 | [监督进程](sentinelrt/supervisor.py) 在执行前应用 cgroups v2 限额，用心跳超时和总时限触发有限次重启 | [OOM、CPU 限流和 vcan 测试](integration/test_privileged.py) · [故障注入](integration/test_linux.py) |
+| 性能回退 | [回归检测](sentinelrt/metrics.py) 校验工作负载与采样口径，再比较 CPU、内存、P99 和吞吐量的多轮中位数 | [测量报告](docs/benchmark-report.md) · [调度延迟探针](observability/scheduler.bt) |
+| 更新中断 | [应用级 A/B 更新](sentinelrt/update.py) 验证 Ed25519 签名，持久化试运行状态，健康检查通过后才提交 | [强制关闭虚拟机前](evidence/power-before.json) v2 试运行中，重启后[恢复至 v1](evidence/power-after.json) |
 
-> A reliability-focused Linux edge runtime featuring kernel-level observability,
-> automated performance regression detection, resource isolation, fault recovery,
-> and secure software updates.
+## 实测结果
+
+Debian 12 / QEMU TCG，4 vCPU、4 GiB。每轮 10,000 个任务、2 个工作线程、队列容量 256、单任务目标耗时 50 µs。预热一次后取五轮中位数。
+
+| 吞吐量 | 端到端 P99 | CPU 时间 | 峰值 RSS |
+| ---: | ---: | ---: | ---: |
+| 21,435 任务/秒 | 13.32 ms | 1.104 s | 2,176 KiB |
+
+**一次测量误差排查**　启动器分配 64 MiB 后再执行运行时，进程历史峰值仍有 73,348 KiB，而当前程序的 VmHWM 为 2,172 KiB。[复现实验](evidence/rss-launcher-check.json) 说明启动器会影响读数。平台改用 VmHWM，并拒绝跨口径比较。这项修正提高了测量可比性，不能据此推断内存用量下降。
+
+[完整验证记录](docs/validation.md) 包含 8 项 CTest、28 项 Python 单元测试和 19 项 Linux 集成测试。虚拟 CAN 回环收到 100/100 帧。上述数据仅描述虚拟环境，STM32 实机、物理总线、掉电耐久性和硬实时指标仍待验证。
 
 ## 快速开始：Linux
 
