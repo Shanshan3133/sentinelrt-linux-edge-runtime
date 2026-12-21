@@ -5,6 +5,11 @@
 
 SentinelRT 用可重复的合成负载验证三个工程问题。任务积压时，端到端延迟会增加多少？进程卡死后，系统能否自动恢复？更新中途断电，下次启动会运行哪个版本？
 
+## [性能回归与优化案例](docs/performance-case.md)
+
+- **CI 拦截退化**　独立分支模拟锁粒度过大。功能测试通过，但 P99 增长 111%，吞吐量下降 52.5%。[性能门禁失败](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/runs/50829239310)，撤销变更后[复测通过](https://github.com/Shanshan3133/sentinelrt-linux-edge-runtime/actions/runs/50829399995)。
+- **ARM64 实测**　托管 Linux 环境下，百万样本分位数计算耗时中位数从 51.92 ms 降至 7.69 ms。端到端实验中 CPU 时间下降 1.63%，P99 上升 8.11%，吞吐量下降 7.69%。[查看原始数据与开发板复现步骤](docs/performance-case.md)。
+
 ## 设计与验证
 
 | 工程问题 | 实现取舍 | 可复查的实验 |
