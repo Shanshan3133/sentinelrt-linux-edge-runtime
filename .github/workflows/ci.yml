@@ -41,3 +41,17 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build --progress=plain -t sentinelrt:ci .
       - run: docker run --rm --memory=256m --cpus=1 --pids-limit=128 sentinelrt:ci
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libgtest-dev
+      - run: bash scripts/arm64.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arm64-validation
+          path: |
+            results/arm64.*/host.txt
+            results/arm64.*/tests.log
+            results/arm64.*/benchmark.json
+            results/arm64.*/ranks.csv
