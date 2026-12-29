@@ -139,3 +139,7 @@ python3 -m sentinelrt.cli recover --root device
 The first successful installation establishes a fallback. Each later version must increase. The signature covers the version, payload digest and size. The updater stages the inactive slot, persists a pending record and runs a health check before committing the switch atomically. A failure or timeout preserves the previous slot. Recovery clears an interrupted trial.
 
 Use `--service-unit sentinelrt-slot` for automatic systemd switching, health observation and rollback. Otherwise, stop and start the application manually. Restrict write access to the state directory, public key and health check program. See the [deployment guide](docs/deployment.md) for HTTPS installation and boot recovery.
+
+## Experiments
+
+[Robotics scheduling and Gazebo lab](robotics/README.md)
