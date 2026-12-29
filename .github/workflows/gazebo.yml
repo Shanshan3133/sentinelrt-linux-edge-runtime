@@ -7,7 +7,7 @@ permissions: {contents: read}
 jobs:
   simulation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 12
     container: ros:jazzy-ros-base
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,7 @@ jobs:
           mkdir -p simulation-logs
           setsid xvfb-run -a gz sim -s -r robotics/lab.sdf > simulation-logs/gz.log 2>&1 &
           sim=$!
-          env --default-signal=INT ros2 run ros_gz_bridge parameter_bridge '/imu@sensor_msgs/msg/Imu[gz.msgs.IMU' '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan' > simulation-logs/bridge.log 2>&1 &
+          setsid env --default-signal=INT "$(ros2 pkg prefix ros_gz_bridge)/lib/ros_gz_bridge/parameter_bridge" '/imu@sensor_msgs/msg/Imu[gz.msgs.IMU' '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan' > simulation-logs/bridge.log 2>&1 &
           bridge=$!
           check() {
             for sensor in imu scan; do
@@ -39,6 +39,7 @@ jobs:
               kill -0 "$node"
               if check "simulation-logs/$1.log"; then
                 kill -INT "$node"
+                timeout 5 tail --pid="$node" -f /dev/null || kill -KILL "$node" || true
                 wait "$node" || true
                 return 0
               fi
@@ -52,16 +53,27 @@ jobs:
           observe live
           sleep 8
           kill -INT "$rec"
+          timeout 15 tail --pid="$rec" -f /dev/null
           wait "$rec" || test "$?" = 130
           ros2 bag info lab_bag | tee simulation-logs/bag.log
-          kill -INT "$bridge"
-          kill -TERM -- "-$sim" || true
-          wait "$bridge" || true
+          echo "Recording verified. Stopping live processes."
+          for group in "$bridge" "$sim"; do
+            kill -TERM -- "-$group" || true
+            for i in {1..5}; do
+              kill -0 -- "-$group" 2>/dev/null || break
+              sleep 1
+            done
+            if kill -0 -- "-$group" 2>/dev/null; then
+              kill -KILL -- "-$group" || true
+            fi
+          done
+          echo "Starting isolated replay"
           export ROS_DOMAIN_ID=30
           env --default-signal=INT ros2 bag play lab_bag --loop > simulation-logs/play.log 2>&1 &
           player=$!
           observe replay
           kill -INT "$player"
+          grep -E "(imu|scan) n=" simulation-logs/{live,replay}.log | tail -n 16
           echo 'Verified three or more nonempty numeric batches per sensor in both live and isolated replay domains.' >> "$GITHUB_STEP_SUMMARY"
       - if: always()
         run: for f in simulation-logs/*.log; do echo "$f"; tail -n 12 "$f" || true; done
