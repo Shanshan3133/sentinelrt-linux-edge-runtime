@@ -1,0 +1,70 @@
+name: ROS 2 Gazebo live and replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/gazebo]
+permissions: {contents: read}
+jobs:
+  simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container: ros:jazzy-ros-base
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Gazebo and bridge
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y ros-jazzy-ros-gz ros-jazzy-rosbag2 libgl1-mesa-dri xvfb xauth
+      - name: Verify live and replayed IMU and LiDAR data
+        shell: bash
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          export LIBGL_ALWAYS_SOFTWARE=1 ROS_DOMAIN_ID=29
+          mkdir evidence
+          setsid xvfb-run -a gz sim -s -r robotics/lab.sdf > evidence/gz.log 2>&1 &
+          sim=$!
+          ros2 run ros_gz_bridge parameter_bridge '/imu@sensor_msgs/msg/Imu[gz.msgs.IMU' '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan' > evidence/bridge.log 2>&1 &
+          bridge=$!
+          check() {
+            for sensor in imu scan; do
+              test "$(grep -Ec "$sensor n=[1-9][0-9]* last=-?[0-9]" "$1")" -ge 3 || return 1
+            done
+          }
+          observe() {
+            python3 -m robotics.node > "evidence/$1.log" 2>&1 &
+            node=$!
+            for i in {1..20}; do
+              sleep 1
+              kill -0 "$node"
+              if check "evidence/$1.log"; then
+                kill -INT "$node"
+                wait "$node" || true
+                return 0
+              fi
+            done
+            return 1
+          }
+          sleep 15
+          ros2 bag record -o lab_bag /imu /scan > evidence/record.log 2>&1 &
+          rec=$!
+          sleep 4
+          observe live
+          sleep 8
+          kill -INT "$rec"
+          wait "$rec" || test "$?" = 130
+          ros2 bag info lab_bag | tee evidence/bag.log
+          kill -INT "$bridge"
+          kill -TERM -- "-$sim" || true
+          wait "$bridge" || true
+          export ROS_DOMAIN_ID=30
+          ros2 bag play lab_bag --loop > evidence/play.log 2>&1 &
+          player=$!
+          observe replay
+          kill -INT "$player"
+          echo 'Verified three or more nonempty numeric batches per sensor in both live and isolated replay domains.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulation-evidence
+          path: evidence/
